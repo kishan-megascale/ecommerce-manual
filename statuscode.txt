@@ -1,0 +1,38 @@
+```text
+200 OK                  → Request succeeded → GET /users returns users
+201 CREATED             → New resource created → POST /users creates a user
+204 NO_CONTENT           → Success, but no response body → DELETE /users/123
+
+400 BAD_REQUEST          → Request data is invalid → Missing required "email"
+401 UNAUTHORIZED         → User is not authenticated → No/invalid access token
+403 FORBIDDEN            → Authenticated but not allowed → Normal user tries admin API
+404 NOT_FOUND            → Requested resource doesn't exist → GET /users/999
+409 CONFLICT             → Request conflicts with existing data → Register with existing email
+422 UNPROCESSABLE_ENTITY→ Data format is valid but cannot be processed → Invalid business data
+429 TOO_MANY_REQUESTS    → Too many requests in a short time → 100 login attempts in 1 minute
+500 INTERNAL_SERVER_ERROR → Unexpected server error → Database/server crashes
+```
+
+### Easy way to remember
+
+```text
+2xx → Success
+4xx → Client/request problem
+5xx → Server problem
+```
+
+**Most commonly used in your MERN project:**
+
+```text
+200 → GET/UPDATE success
+201 → CREATE success
+204 → DELETE success
+400 → Invalid request
+401 → Not logged in
+403 → No permission
+404 → Not found
+409 → Duplicate/conflict
+422 → Business/data validation problem
+429 → Rate limit exceeded
+500 → Server error
+```

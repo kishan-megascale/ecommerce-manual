@@ -1,0 +1,278 @@
+No problem. Let's make it **very simple with actual code**.
+
+## First: What does `AppError` do?
+
+`AppError` **only creates an error**.
+
+```js
+throw new AppError(
+  "User not found",
+  404,
+  "USER_NOT_FOUND"
+);
+```
+
+At this point, you have created an error:
+
+```text
+Error:
+message    → User not found
+statusCode → 404
+code       → USER_NOT_FOUND
+```
+
+**But who sends this error to the frontend?**
+
+👉 `AppError` does **not** send anything.
+
+---
+
+# Then what does Global Error Middleware do?
+
+It **receives that error and sends the response to the frontend**.
+
+```js
+const errorMiddleware = (error, req, res, next) => {
+  res.status(error.statusCode).json({
+    message: error.message,
+    code: error.code
+  });
+};
+```
+
+So:
+
+```text
+AppError
+→ creates error
+
+Global Error Middleware
+→ sends error response
+```
+
+---
+
+# Real code flow
+
+Imagine:
+
+```http
+GET /users/123
+```
+
+Your service:
+
+```js
+const getUser = async (id) => {
+
+  const user = await User.findById(id);
+
+  if (!user) {
+    throw new AppError(
+      "User not found",
+      404,
+      "USER_NOT_FOUND"
+    );
+  }
+
+  return user;
+};
+```
+
+User doesn't exist.
+
+So:
+
+```text
+service
+   ↓
+throw new AppError(...)
+```
+
+Now the error needs to reach the frontend.
+
+Your controller:
+
+```js
+const getUserController = async (req, res, next) => {
+  try {
+
+    const user = await getUser(req.params.id);
+
+    res.json(user);
+
+  } catch (error) {
+    next(error);
+  }
+};
+```
+
+This:
+
+```js
+next(error);
+```
+
+means:
+
+> "Express, I have an error. Give it to the error middleware."
+
+Then:
+
+```js
+const errorMiddleware = (error, req, res, next) => {
+
+  res.status(error.statusCode).json({
+    success: false,
+    message: error.message,
+    code: error.code
+  });
+
+};
+```
+
+Frontend receives:
+
+```json
+{
+  "success": false,
+  "message": "User not found",
+  "code": "USER_NOT_FOUND"
+}
+```
+
+---
+
+# Why can't `AppError` do this itself?
+
+Because `AppError` doesn't have the HTTP `response` object.
+
+Look at:
+
+```js
+class AppError extends Error {
+  constructor(message, statusCode, code) {
+    super(message);
+
+    this.statusCode = statusCode;
+    this.code = code;
+  }
+}
+```
+
+It knows:
+
+```text
+message
+statusCode
+code
+```
+
+But it doesn't have:
+
+```text
+req
+res
+```
+
+The middleware has:
+
+```js
+(error, req, res, next)
+```
+
+Therefore middleware can do:
+
+```js
+res.status(...).json(...)
+```
+
+---
+
+# Very simple comparison
+
+```text
+AppError
+→ "I have a problem."
+
+Global Error Middleware
+→ "I received the problem. I'll tell the frontend about it."
+```
+
+---
+
+# Without `AppError`
+
+You could do:
+
+```js
+res.status(404).json({
+  message: "User not found"
+});
+```
+
+everywhere.
+
+But with `AppError`:
+
+```js
+throw new AppError(
+  "User not found",
+  404,
+  "USER_NOT_FOUND"
+);
+```
+
+Then **one global middleware** handles it.
+
+---
+
+# Why is this useful?
+
+Suppose you have 100 APIs:
+
+```text
+/users
+/products
+/orders
+/payments
+/carts
+/reviews
+...
+```
+
+Any of them can throw:
+
+```js
+throw new AppError(...)
+```
+
+And all errors go to:
+
+```text
+                  ┌─ User Service
+                  ├─ Product Service
+                  ├─ Order Service
+                  ├─ Payment Service
+                  └─ Cart Service
+                         ↓
+                 Global Error Middleware
+                         ↓
+                    Frontend
+```
+
+So you don't need to write:
+
+```js
+res.status(...).json(...)
+```
+
+100 times.
+
+## Remember this one line:
+
+```text
+AppError = creates the error → Global Error Middleware = sends the error response
+```
+
+That's the main reason you need **both**.

@@ -1,0 +1,77 @@
+Yes. For your `AppError`, you can understand **every property in the same simple format**:
+
+```text
+message
+→ What happened?
+→ Example: "User not found"
+
+statusCode
+→ Which HTTP status should be sent?
+→ Example: 404
+
+code
+→ Which specific error type is this?
+→ Example: "USER_NOT_FOUND"
+
+details
+→ What extra information should we provide?
+→ Example: { userId: "123" }
+
+isOperational
+→ Is this an expected/application error?
+→ Example: true
+
+name
+→ What type/name does this Error have?
+→ Example: "AppError"
+
+stack
+→ Where in the code did the error happen?
+→ Example: user.service.js:25
+
+constructor
+→ Function that creates the AppError object
+→ Example: new AppError("User not found", 404)
+
+super(message)
+→ Sends the message to JavaScript's built-in Error class
+→ Example: super("User not found")
+
+Error.captureStackTrace(...)
+→ Creates a useful stack trace for debugging
+→ Example: shows where `new AppError()` was called
+```
+
+### Your complete `AppError`
+
+```js
+throw new AppError(
+  "User not found",              // message → What happened?
+  404,                           // statusCode → HTTP status?
+  "USER_NOT_FOUND",              // code → Which error?
+  { userId: "123" }              // details → Extra information?
+);
+```
+
+Result:
+
+```text
+message      → "User not found"
+statusCode   → 404
+code         → "USER_NOT_FOUND"
+details      → { userId: "123" }
+isOperational→ true
+name         → "AppError"
+```
+
+### Super-simple rule
+
+```text
+message       → What happened?
+statusCode    → HTTP response status?
+code          → What type of error?
+details       → Extra information?
+isOperational → Expected error or unexpected error?
+name          → Error class name?
+stack         → Where did it happen?
+```

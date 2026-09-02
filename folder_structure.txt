@@ -1,0 +1,17 @@
+config/       → Application configuration → connect MongoDB: connectDB()
+constants/    → Fixed reusable values → ORDER_STATUS.DELIVERED
+routes/       → Maps API URL to controller → router.post("/login", loginUser)
+middlewares/  → Runs checks before controller → authMiddleware(req, res, next)
+validators/   → Checks request data → loginSchema.parse(req.body)
+controllers/  → Handles request/response → loginUser(req, res)
+services/     → Contains business logic → authService.login(email, password)
+repositories/ → Handles database queries → userRepository.findByEmail(email)
+models/       → Defines database schema → User.findOne({ email })
+utils/        → Generic reusable helper → generateOtp()
+events/       → Announces something happened → emit("USER_CREATED", user)
+jobs/         → Runs background/scheduled work → cleanupExpiredSessions()
+app.js        → Creates/configures Express app → app.use("/api/users", userRoutes)
+server.js     → Starts the backend server → app.listen(5000)
+
+
+Request → Route → Middleware → Validator → Controller → Service → Repository → Model → MongoDB
