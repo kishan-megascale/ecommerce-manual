@@ -1,5 +1,5 @@
 
-import "../src/config.js"
+import "./config/.env.js"
 import { app } from "./app.js"
 import { Connect_DB } from "./db/index.js"
 
