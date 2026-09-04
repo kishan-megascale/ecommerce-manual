@@ -1,0 +1,136 @@
+Because **`asyncHandler` must give the wrapped function back to Express**.
+
+Look at this:
+
+```js
+router.get("/users", asyncHandler(getUsers));
+```
+
+Express needs this:
+
+```js
+router.get("/users", FUNCTION);
+```
+
+So `asyncHandler(getUsers)` must **return a function**.
+
+### Without `return`
+
+```js
+const asyncHandler = (handler) => {
+  (req, res, next) => {
+    // ...
+  };
+};
+```
+
+Then:
+
+```js
+asyncHandler(getUsers)
+```
+
+returns:
+
+```text
+undefined ❌
+```
+
+So Express gets:
+
+```js
+router.get("/users", undefined);
+```
+
+---
+
+### With `return`
+
+```js
+const asyncHandler = (handler) => {
+  return (req, res, next) => {
+    Promise.resolve(
+      handler(req, res, next)
+    ).catch(next);
+  };
+};
+```
+
+Now:
+
+```js
+asyncHandler(getUsers)
+```
+
+returns:
+
+```js
+(req, res, next) => {
+  Promise.resolve(
+    getUsers(req, res, next)
+  ).catch(next);
+}
+```
+
+So Express gets a function:
+
+```js
+router.get("/users", FUNCTION);
+```
+
+### The simplest way to remember
+
+```text
+asyncHandler(getUsers)
+        ↓
+   creates wrapper
+        ↓
+   return wrapper
+        ↓
+Express receives wrapper
+        ↓
+Express calls wrapper when request comes
+```
+
+**So `return` is needed because `asyncHandler` is not itself the route handler — it creates a new route handler and must return it to Express.**
+
+
+Exactly. **`return` is needed to give the newly created wrapper function back to Express.**
+
+```js
+const asyncHandler = (handler) => {
+  return (req, res, next) => {
+    Promise.resolve(handler(req, res, next)).catch(next);
+  };
+};
+```
+
+Think:
+
+```text
+asyncHandler(getUser)
+       ↓
+creates wrapper function
+       ↓
+return wrapper function
+       ↓
+Express receives it
+       ↓
+Express calls it when request comes
+```
+
+Without `return`:
+
+```text
+asyncHandler(getUser)
+       ↓
+wrapper created
+       ↓
+NOT given back
+       ↓
+undefined ❌
+```
+
+So the key idea is:
+
+> **`return` = "Give this function back to the caller."**

@@ -1,20 +1,15 @@
 import express from "express"
 import cors from "cors"
 import cookieParser from "cookie-parser"
+import env from "./config/env.js"
 
 const app = express()
 
-const allowedOrigins = [
-
-    "http://localhost:5173",
-    "http://localhost:5174",
-
-]
 
 app.use(cors({
 
 
-    origin : allowedOrigins,
+    origin : env.frontendUrl,
     credentials : true
 
 }))

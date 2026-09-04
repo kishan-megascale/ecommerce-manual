@@ -1,0 +1,192 @@
+Yes — this is the key concept: **JavaScript destructuring works with an object, including an empty object `{}`.**
+
+Let's go step by step.
+
+### First, normal destructuring
+
+Suppose:
+
+```js
+const user = {
+  name: "Kishan",
+  age: 25
+};
+```
+
+You can extract values:
+
+```js
+const { name, age } = user;
+```
+
+Now:
+
+```text
+name → "Kishan"
+age  → 25
+```
+
+---
+
+### What if the object is empty?
+
+```js
+const user = {};
+```
+
+You can still do:
+
+```js
+const { name, age } = user;
+```
+
+This is completely valid.
+
+There is simply nothing to extract:
+
+```text
+name → undefined
+age  → undefined
+```
+
+**Destructuring doesn't require the properties to exist.**
+
+---
+
+### Now your example
+
+```js
+const sendSuccess = (
+  res,
+  {
+    statusCode = 200,
+    message = "Success",
+    data = null,
+    meta = null
+  } = {}
+) => {};
+```
+
+The important part is:
+
+```js
+{ statusCode, message, data, meta } = {}
+```
+
+It means:
+
+> "Take an object and extract these properties. If no object is provided, use `{}`."
+
+So if you call:
+
+```js
+sendSuccess(res);
+```
+
+JavaScript effectively does:
+
+```js
+const options = {};
+```
+
+Then:
+
+```js
+const {
+  statusCode = 200,
+  message = "Success",
+  data = null,
+  meta = null
+} = {};
+```
+
+Since `{}` has none of those properties:
+
+```text
+statusCode → undefined → default 200
+message    → undefined → default "Success"
+data       → undefined → default null
+meta       → undefined → default null
+```
+
+---
+
+### If you provide an object
+
+```js
+sendSuccess(res, {
+  statusCode: 201,
+  message: "Created"
+});
+```
+
+It's effectively:
+
+```js
+const {
+  statusCode = 200,
+  message = "Success",
+  data = null,
+  meta = null
+} = {
+  statusCode: 201,
+  message: "Created"
+};
+```
+
+Result:
+
+```text
+statusCode → 201
+message    → "Created"
+data       → null
+meta       → null
+```
+
+---
+
+### One important distinction
+
+This:
+
+```js
+const { name } = {};
+```
+
+is valid because `{}` is an **object**.
+
+But this:
+
+```js
+const [name] = {};
+```
+
+is ❌ invalid because `{}` is not an iterable array.
+
+For objects:
+
+```js
+const { name } = {};
+```
+
+For arrays:
+
+```js
+const [name] = [];
+```
+
+### Remember
+
+```text
+{} → empty object
+{ name } = {} → try to take "name" from empty object → undefined
+{ name = "Default" } = {} → undefined → use "Default"
+```
+
+That's exactly why your `sendSuccess` function can safely use:
+
+```js
+} = {}
+```
+
+with destructuring.
