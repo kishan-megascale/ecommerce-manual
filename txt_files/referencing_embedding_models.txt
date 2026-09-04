@@ -1,0 +1,145 @@
+embedding = single document  ma nesting
+referencing = differenet document banavana 
+
+3.22 Embedding vs Referencing
+
+Now we reach a very important MongoDB concept.
+
+There are two major ways to represent related data.
+
+Embedding
+
+Put related information inside the same document.
+
+Example:
+
+{
+  name: "Kishan",
+  addresses: [
+    {
+      type: "home",
+      city: "Ahmedabad"
+    },
+    {
+      type: "work",
+      city: "Ahmedabad"
+    }
+  ]
+}
+
+The addresses are embedded.
+
+3.23 When embedding is useful
+
+Embedding is useful when:
+
+data belongs strongly to the parent
+data is small
+data is usually retrieved with the parent
+data doesn't need independent lifecycle
+array size is controlled
+
+For example:
+
+Customer
+ └── preferences
+
+could be embedded.
+
+3.24 Referencing
+
+Instead of putting everything inside User:
+
+User
+ ├── Vendor
+ ├── Orders
+ ├── Products
+ ├── Payments
+ ├── Sessions
+ └── Payouts
+
+we create separate documents.
+
+Example:
+
+{
+  _id: "vendor123",
+  ownerUserId: "user123"
+}
+
+That's referencing.
+
+3.25 Why reference Orders?
+
+Imagine one customer has:
+
+10,000 orders
+
+You do not want:
+
+User
+ └── orders: [
+      10,000 huge objects
+    ]
+
+Instead:
+
+User
+   │
+   └── userId
+
+Orders
+   ├── userId
+   ├── userId
+   ├── userId
+   └── ...
+
+This keeps documents manageable.
+
+3.26 Rule of thumb
+
+Use embedding for:
+
+Small + tightly owned + usually read together
+
+Use references for:
+
+Large + independently queried + independently managed
+
+This isn't an absolute rule, but it's a good starting point.
+
+3.27 Don't create giant User documents
+
+Bad design:
+
+User
+├── profile
+├── addresses
+├── orders
+├── cart
+├── wishlist
+├── payments
+├── sessions
+├── refreshTokens
+├── products
+├── reviews
+├── notifications
+├── securityEvents
+└── everything else
+
+This becomes a monster document.
+
+Instead:
+
+User
+ │
+ ├── CustomerProfile
+ ├── Sessions
+ ├── MFA methods
+ ├── OAuth accounts
+ ├── Security events
+ ├── Cart
+ ├── Orders
+ └── Wishlist
+
+Separate collections/models where independent lifecycle or scale requires it.

@@ -1,0 +1,133 @@
+Yes — you're asking for **order/fulfillment statuses** like `fulfilled`, `unfulfilled`, `delivered`.
+
+For an ecommerce system, a comprehensive list is:
+
+### Order fulfillment / delivery status
+
+```text
+UNFULFILLED
+PARTIALLY_FULFILLED
+FULFILLED
+
+READY_TO_SHIP
+SHIPPED
+IN_TRANSIT
+OUT_FOR_DELIVERY
+DELIVERED
+
+DELIVERY_ATTEMPTED
+DELIVERY_FAILED
+CUSTOMER_UNAVAILABLE
+
+CANCELLED
+RETURN_REQUESTED
+RETURN_APPROVED
+RETURN_PICKED_UP
+RETURNED
+
+REFUND_REQUESTED
+REFUNDED
+
+ON_HOLD
+```
+
+### Meaning
+
+| Status                   | Meaning                                                   |
+| ------------------------ | --------------------------------------------------------- |
+| **Unfulfilled**          | Order received but products haven't been prepared/sent    |
+| **Partially Fulfilled**  | Some products fulfilled, others pending                   |
+| **Fulfilled**            | Seller has completed fulfillment/handed order to shipping |
+| **Ready to Ship**        | Order packed and ready for carrier                        |
+| **Shipped**              | Order handed to delivery carrier                          |
+| **In Transit**           | Package is moving through delivery network                |
+| **Out for Delivery**     | Delivery agent is taking it to customer                   |
+| **Delivered**            | Customer received the package                             |
+| **Delivery Attempted**   | Delivery was attempted but unsuccessful                   |
+| **Delivery Failed**      | Delivery could not be completed                           |
+| **Customer Unavailable** | Customer wasn't available                                 |
+| **Cancelled**            | Order cancelled                                           |
+| **Return Requested**     | Customer requested a return                               |
+| **Return Approved**      | Return request approved                                   |
+| **Return Picked Up**     | Returned product collected                                |
+| **Returned**             | Product returned to seller                                |
+| **Refund Requested**     | Refund process started                                    |
+| **Refunded**             | Money returned to customer                                |
+| **On Hold**              | Order temporarily stopped                                 |
+
+### Recommended order flow
+
+```text
+UNFULFILLED
+      ↓
+PROCESSING
+      ↓
+READY_TO_SHIP
+      ↓
+FULFILLED
+      ↓
+SHIPPED
+      ↓
+IN_TRANSIT
+      ↓
+OUT_FOR_DELIVERY
+      ↓
+DELIVERED
+```
+
+If delivery fails:
+
+```text
+OUT_FOR_DELIVERY
+      ↓
+DELIVERY_FAILED
+      ↓
+OUT_FOR_DELIVERY
+      ↓
+DELIVERED
+```
+
+If customer returns:
+
+```text
+DELIVERED
+    ↓
+RETURN_REQUESTED
+    ↓
+RETURN_APPROVED
+    ↓
+RETURN_PICKED_UP
+    ↓
+RETURNED
+    ↓
+REFUNDED
+```
+
+### Important for your backend
+
+Don't put **payment status** and **fulfillment status** into the same field.
+
+```js
+{
+  orderStatus: "PROCESSING",
+
+  fulfillmentStatus: "FULFILLED",
+
+  paymentStatus: "PAID",
+
+  deliveryStatus: "IN_TRANSIT"
+}
+```
+
+Because these are different things:
+
+```text
+Payment   → Has the customer paid?
+Order     → What is happening with the order?
+Fulfillment → Has the seller fulfilled it?
+Delivery  → Where is the package?
+Return    → Is it being returned?
+Refund    → Has money been returned?
+```
+
+For a professional ecommerce system, this separation becomes very useful.

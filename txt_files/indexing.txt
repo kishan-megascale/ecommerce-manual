@@ -1,0 +1,47 @@
+indexing = database ma search fast thai bo badha documents n jova pade
+
+more indexing = more storage
+
+3.30 Indexes we will need
+
+Examples:
+
+User
+email
+username
+phone
+status
+Product
+vendorId
+storeId
+categoryId
+slug
+SKU
+status
+Order
+customerId
+vendorId
+status
+createdAt
+Cart
+customerId
+Inventory
+variantId
+warehouseId
+Shipment
+orderId
+trackingNumber
+
+But we won't blindly create indexes everywhere.
+
+Indexes have a cost:
+
+More indexes
+   ↓
+Faster reads
+   +
+More storage
+   +
+Slower writes
+
+We'll design indexes based on actual queries.

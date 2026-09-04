@@ -1,0 +1,68 @@
+some fields are unqiue like email,username etc.
+
+sparse = some fields null hoi to pan chale like someone has no number
+
+
+soft delete = not delete from database , because usefull for recovery, farud investigate,
+
+timestamps = created at,updated at 
+
+different vendor same product 
+
+
+initial database map
+
+                         ┌──────────┐
+                         │   User   │
+                         └────┬─────┘
+                              │
+              ┌───────────────┼─────────────────┐
+              │               │                 │
+              ▼               ▼                 ▼
+       CustomerProfile    VendorMembership   Sessions
+              │               │
+              │               ▼
+              │             Vendor
+              │               │
+              │               ▼
+              │             Store
+              │               │
+              │               ▼
+              │            Product
+              │               │
+              │               ▼
+              │          ProductVariant
+              │               │
+              │               ▼
+              │           Inventory
+              │
+              ▼
+             Cart
+              │
+              ▼
+            Order
+              │
+       ┌──────┼─────────┐
+       │      │         │
+       ▼      ▼         ▼
+    Payment  Shipment  VendorOrder
+       │      │
+       │      ▼
+       │   Tracking
+       │
+       ▼
+    Refund
+       │
+       ▼
+    Ledger
+       │
+       ▼
+    Payout
+       │
+       ▼
+     Vendor
+
+
+
+=== ecommerece models different from commerce
+

@@ -1,0 +1,12 @@
+user1 -> customer 
+user1 -> vendor memberships
+vendor1 -> multiple memeberships
+vendor -> store
+store -> multiple products
+product -> multiple variants 
+customer -> cart
+customer -> multiple orders
+order -> multiple payment attempts
+order -> multiple shipments 
+vendor -> payout
+

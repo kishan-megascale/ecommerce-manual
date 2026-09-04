@@ -1,0 +1,20 @@
+model = what things we want to store 
+
+user,customer,vendor,vendormembership,store,inventory, order,product,payment,shipping,cart,payout
+
+user 
+
+user have 3  : admin , customer, vendor
+vendor have vendor membership,product,store,inventory
+
+
+so upper things about user 
+customer shopping ==== >
+
+customer -> cart, checkout, order, payment,vendor earnings , payout
+shipment,tracking
+
+
+
+
+

@@ -1,0 +1,271 @@
+Because **`app.js` is where you configure the Express request pipeline**.
+
+Think of:
+
+```js
+app.use(...)
+```
+
+as:
+
+> **"For incoming requests, run this middleware."**
+
+The **order matters**.
+
+---
+
+## Your `app.js` flow
+
+```text
+Request
+   ↓
+helmet
+   ↓
+cors
+   ↓
+express.json
+   ↓
+express.urlencoded
+   ↓
+cookieParser
+   ↓
+requestIdMiddleware
+   ↓
+/health or other routes
+   ↓
+notFoundMiddleware
+   ↓
+errorMiddleware
+   ↓
+Response
+```
+
+### Why each is placed there?
+
+```text
+helmet()
+→ Adds security-related HTTP headers.
+→ Put near the beginning so responses get these headers.
+```
+
+```text
+cors(...)
+→ Decides which frontend is allowed to make browser requests.
+→ Put early so CORS is handled before your routes.
+```
+
+```text
+express.json()
+→ Converts JSON request body into req.body.
+→ Must run before routes/controllers that need req.body.
+```
+
+Example:
+
+```http
+POST /users
+Content-Type: application/json
+
+{"name":"Kishan"}
+```
+
+After `express.json()`:
+
+```js
+req.body
+// { name: "Kishan" }
+```
+
+---
+
+```text
+express.urlencoded()
+→ Converts form-urlencoded data into req.body.
+→ Useful when clients submit form data.
+```
+
+---
+
+```text
+cookieParser()
+→ Reads cookies from the request and puts them in req.cookies.
+→ Useful for authentication using cookies.
+```
+
+Example:
+
+```js
+req.cookies.refreshToken
+```
+
+---
+
+```text
+requestIdMiddleware
+→ Creates/gets a request ID and attaches it to req.
+→ Put before routes so controllers can use req.requestId.
+```
+
+Example:
+
+```js
+console.log(req.requestId);
+```
+
+---
+
+## `/health`
+
+```js
+app.get("/health", ...)
+```
+
+This is a **route**, not middleware.
+
+It comes after the general middleware because it may need things like:
+
+```text
+CORS
+JSON parsing
+Request ID
+```
+
+---
+
+## Why is `notFoundMiddleware` near the end?
+
+This is very important.
+
+```js
+app.use(notFoundMiddleware);
+```
+
+must come **after your valid routes**.
+
+Why?
+
+Express checks routes from **top to bottom**.
+
+For example:
+
+```text
+GET /health
+     ↓
+Does /health exist?
+     ↓
+YES → execute health route
+```
+
+If you put `notFoundMiddleware` first:
+
+```js
+app.use(notFoundMiddleware);
+
+app.get("/health", ...);
+```
+
+then:
+
+```text
+GET /health
+ ↓
+notFoundMiddleware
+ ↓
+404 ❌
+```
+
+It never gets to `/health`.
+
+---
+
+## Why is `errorMiddleware` LAST?
+
+Because it handles errors produced by everything above it.
+
+```text
+Routes
+   ↓
+Controller
+   ↓
+Service
+   ↓
+Error
+   ↓
+errorMiddleware
+```
+
+If you put it before your routes:
+
+```js
+app.use(errorMiddleware);
+
+app.get("/health", ...);
+```
+
+errors from later middleware/routes won't reach it in the normal pipeline.
+
+---
+
+# So the order is important
+
+Your code is essentially:
+
+```js
+app.use(security);
+app.use(cors);
+
+app.use(bodyParser);
+app.use(cookieParser);
+
+app.use(requestId);
+
+// Actual routes
+app.get("/health", ...);
+
+// If no route matched
+app.use(notFoundMiddleware);
+
+// If anything throws an error
+app.use(errorMiddleware);
+```
+
+### Remember this structure
+
+```text
+1. SECURITY
+   ↓
+2. PARSE REQUEST
+   ↓
+3. ADD REQUEST INFORMATION
+   ↓
+4. ROUTES
+   ↓
+5. 404 HANDLER
+   ↓
+6. ERROR HANDLER
+```
+
+The key reason middleware is put in `app.js` is:
+
+> **`app.js` defines the global order in which Express processes every incoming request.**
+
+Individual route-specific middleware can instead be placed in the route file:
+
+```js
+router.post(
+  "/orders",
+  authMiddleware,
+  validateOrder,
+  createOrder
+);
+```
+
+So there are really **two levels**:
+
+```text
+app.js
+→ Global middleware → applies to many/all requests
+
+routes/*.js
+→ Route-specific middleware → applies only to that API
+```
