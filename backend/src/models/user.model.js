@@ -1,141 +1,165 @@
 import mongoose from "mongoose";
 
-const userSchema = new mongoose.Schema(
+const userSchema = new mongoose.Schema({
+
+    // identity
+
+    name : {
+
+        type : String,
+        trim : true,
+        lowercase : true,
+        required : true,
+        minlength : 2,
+        maxlength : 100,
+
+    },
+
+    username : {
+
+        type : String,
+        trim : true,
+        lowercase : true,
+        unique : true,
+        sparse : true,
+        minlength : 3,
+        maxlength : 30,
+        match : /^[a-z0-9._-]+$/
+
+    },
+
+    // email
+
+    email : {
+
+        type : String,
+        required : true,
+        trim : true,
+        lowercase : true,
+        unique : true,
+        index : true
+
+    },
+
+    emailVerified : {
+
+        type : Boolean,
+        default : false,
+
+    },
+
+    emailVerifiedAt : {
+
+        type : Date,
+        default : null,
+
+    },
+
+    // phone
+
+       phone : {
+
+        type : String,
+        trim : true,
+        unique : true,
+        sparse : true
+
+    },
+
     
-{
+    phoneVerified : {
 
-// name
+        type : Boolean,
+        default : false,
 
-name : {
+    },
 
-    type : String,
-    trim : true,
-    maxlength : 100
+    phoneVerifiedAt : {
 
-},
+        type : Date,
+        default : null,
 
-username : {
+    },
 
-    type : String,
-    trim : true,
-    lowercase : true,
-    minlength : 3,
-    maxlength : 100,
-    unique : true,
-    sparse : true // if empty to pan chale
+    // password
+    passwordHash : {
 
-},
+        type : String,
+        select : false,
+        default : null
 
-// email
+    },
 
-email : {
+    passwordChangedAt : {
 
-    type : String,
-    required : true,
-    trim : true,
-    unique : true,
-    index : true,
-    lowercase : true
+        type : Date,
+        default : null,
 
-},
+    },
 
-emailVerified : {
+    // account status
 
-    type : Boolean,
-    default : false
+    status : {
 
-},
-
-emailVerifiedAt : {
-
-    type : Date,
-    default  : null
-
-}
-,
-// phone
-
-phone : {
-
-    type : String,
-    unique : true,
-    trim : true,
-    sparse : true
-
-},
-
-phoneVerified : {
-
-    type : Boolean,
-    default : false
-
-},
-
-phoneVerifiedAt : {
-
-    type : Date,
-    default : null
-
-},
-
-// password 
-
-passwordHash : {
-
-    type : String,
-    select : false
-
-} ,
-
-passwordChangedAt : {
-
-    type : Date,
-    default : null
-
-},
-
-// 
-
-status : {
-
-    type : String,
-    enum : [
-
-        "active",
-        "pending",
-        "deactivated",
-        "locked",
-        "deleted",
-        "suspended"
-
-    ],
-    default : "pending",
-    index : true,
-
-},
-
-// roles
-role : {
-
-    type : String,
-    enum : [
-        "user",
-        "admin"
-    ],
-    default : "user",
-    index : true,
-
-}
+        type : String,
+        enum: [
 
 
+            "active",
+            "pending",
+            "deactivated",
+            "suspended",
+            "deleted",
+            "locked"
+
+        ],
+        default : "pending",
+        index : true
+
+    },
+
+    // 
+    failedLoginAttempts : {
+
+        type : Number,
+        default : 0,
+        min : 0
+
+    },
+
+    lockedUntil : {
+
+        type : Date,
+        default : null
+
+    },
 
 
+    // login history 
 
-// address = 
+    lastLoginAt : {
 
+        type : Date,
+        default : null
 
+    },
 
+    lastLoginIp : {
 
+        type : String,
+        default : null,
+        select : false
+
+    },
+
+    // soft delete
+    deletedAt : {
+
+      type : Date,
+      default : null,
+      index : true
+
+    }
 
 
 },
@@ -148,5 +172,4 @@ role : {
 )
 
 
-export const User = mongoose.model("User", userSchema)
-
+export const User = mongoose.model("User",userSchema)
