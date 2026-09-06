@@ -1,0 +1,878 @@
+Yes. If you mean **database relationship/query concepts** you should know for MERN/Mongoose, there are many beyond just 1-to-1, 1-to-many, and many-to-many.
+
+Here is a practical roadmap using **e-commerce + real-world MERN examples**.
+
+## 1. Core relationship concepts
+
+| #  | Concept                       | Real-world example               |
+| -- | ----------------------------- | -------------------------------- |
+| 1  | One-to-One                    | User → Vendor Profile            |
+| 2  | One-to-Many                   | User → Orders                    |
+| 3  | Many-to-One                   | Orders → User                    |
+| 4  | Many-to-Many                  | Products ↔ Categories            |
+| 5  | Self-Referencing              | Employee → Manager               |
+| 6  | Hierarchical                  | Category → Subcategories         |
+| 7  | Recursive                     | Category → Parent Category       |
+| 8  | Nested Relationship           | Product → Variants → Inventory   |
+| 9  | Polymorphic Relationship      | Review → Product/User/Vendor     |
+| 10 | Cross-Collection Relationship | Order → User + Vendor + Products |
+
+---
+
+# 2. One-to-One
+
+One document relates to exactly one document.
+
+```text
+User
+ ↓
+Vendor
+```
+
+Example:
+
+```js
+Vendor {
+  userId: ObjectId("...")
+}
+```
+
+One user → one vendor account.
+
+Other examples:
+
+```text
+User → UserProfile
+User → Wallet
+User → KYC
+Company → CompanySettings
+```
+
+---
+
+# 3. One-to-Many
+
+One parent has many children.
+
+```text
+User
+ ├── Order
+ ├── Order
+ └── Order
+```
+
+Example:
+
+```js
+Order {
+  userId: ObjectId("...")
+}
+```
+
+One user can have 100 orders.
+
+Other examples:
+
+```text
+Vendor → Products
+Customer → Addresses
+Order → OrderItems
+Product → Reviews
+Category → Products
+Warehouse → Inventory
+```
+
+---
+
+# 4. Many-to-One
+
+This is basically the reverse perspective of one-to-many.
+
+```text
+Orders
+ ├── userId → User
+ ├── userId → User
+ └── userId → User
+```
+
+Many orders belong to one user.
+
+In Mongoose, you usually implement it by putting the parent's ID in the child:
+
+```js
+userId: {
+  type: mongoose.Schema.Types.ObjectId,
+  ref: "User"
+}
+```
+
+---
+
+# 5. Many-to-Many
+
+Many records can relate to many records.
+
+Example:
+
+```text
+Products
+   ↕
+Categories
+```
+
+A product can belong to multiple categories, and a category has multiple products.
+
+Another classic example:
+
+```text
+Students
+   ↕
+Courses
+```
+
+---
+
+# 6. Self-referencing
+
+A model references **itself**.
+
+Example:
+
+```text
+Employee
+   ↓ managerId
+Employee
+```
+
+```js
+managerId: {
+  type: mongoose.Schema.Types.ObjectId,
+  ref: "Employee"
+}
+```
+
+Real-world:
+
+```text
+CEO
+ ↓
+Manager
+ ↓
+Team Leader
+ ↓
+Developer
+```
+
+---
+
+# 7. Hierarchical relationship
+
+Used for tree structures.
+
+Example:
+
+```text
+Electronics
+ ├── Mobile
+ │    ├── Android
+ │    └── iPhone
+ │
+ └── Laptop
+      ├── Gaming
+      └── Business
+```
+
+Schema:
+
+```js
+parentCategoryId: {
+  type: mongoose.Schema.Types.ObjectId,
+  ref: "Category",
+  default: null
+}
+```
+
+---
+
+# 8. Nested / embedded relationship
+
+Instead of another collection, data is stored inside the parent document.
+
+Example:
+
+```js
+Product {
+  name: "iPhone",
+
+  dimensions: {
+    height: 10,
+    width: 5,
+    weight: 200
+  }
+}
+```
+
+Real-world examples:
+
+```text
+User → Address
+Product → Specifications
+Order → ShippingAddress
+Product → SEO metadata
+```
+
+---
+
+# 9. Array of references
+
+One document contains multiple IDs.
+
+Example:
+
+```js
+Wishlist {
+  userId: ObjectId(...),
+
+  products: [
+    ObjectId(...),
+    ObjectId(...),
+    ObjectId(...)
+  ]
+}
+```
+
+Relationship:
+
+```text
+Wishlist
+ ├── Product A
+ ├── Product B
+ └── Product C
+```
+
+---
+
+# 10. Array of embedded documents
+
+Example:
+
+```js
+Order {
+  items: [
+    {
+      productId: ObjectId(...),
+      quantity: 2,
+      price: 500
+    },
+    {
+      productId: ObjectId(...),
+      quantity: 1,
+      price: 1000
+    }
+  ]
+}
+```
+
+Very common in e-commerce.
+
+---
+
+# 11. Polymorphic relationship
+
+One field can point to **different types of documents**.
+
+For example, a notification could relate to:
+
+```text
+Notification
+   ↓
+Order
+Product
+Payment
+User
+```
+
+You might have:
+
+```js
+{
+  entityId: ObjectId("..."),
+  entityType: "Order"
+}
+```
+
+or:
+
+```text
+entityType = "Product"
+```
+
+This requires careful implementation in Mongoose.
+
+---
+
+# 12. Product → Variant relationship
+
+Extremely important in e-commerce.
+
+```text
+Product
+   │
+   ├── SKU 1
+   ├── SKU 2
+   └── SKU 3
+```
+
+Example:
+
+```text
+Samsung S26
+ ├── Black / 128GB
+ ├── Black / 256GB
+ ├── Blue / 128GB
+ └── Blue / 256GB
+```
+
+Each variant can have its own:
+
+```text
+SKU
+price
+inventory
+barcode
+weight
+images
+```
+
+---
+
+# 13. SKU → Warehouse relationship
+
+This is your previous example.
+
+```text
+SKU
+ ├── Delhi Warehouse
+ └── Mumbai Warehouse
+```
+
+Each combination:
+
+```text
+SKU + Warehouse
+```
+
+can have:
+
+```text
+onHand
+reserved
+available
+```
+
+---
+
+# 14. Order → OrderItem
+
+Very important.
+
+```text
+Order
+ ├── Item
+ ├── Item
+ └── Item
+```
+
+Example:
+
+```js
+{
+  orderId: "...",
+  productId: "...",
+  skuId: "...",
+  quantity: 2,
+  price: 49999
+}
+```
+
+This is usually **one-to-many**.
+
+---
+
+# 15. User → Cart → CartItems
+
+```text
+User
+ ↓
+Cart
+ ↓
+CartItems
+ ├── Product A
+ ├── Product B
+ └── Product C
+```
+
+Typical relationship:
+
+```text
+User 1 → Cart 1
+Cart 1 → Many CartItems
+CartItem → One SKU
+```
+
+---
+
+# 16. User → Wishlist → Products
+
+```text
+User
+ ↓
+Wishlist
+ ↓
+Products
+```
+
+This often becomes a many-to-many relationship.
+
+---
+
+# 17. Product → Reviews
+
+```text
+Product
+ ├── Review
+ ├── Review
+ └── Review
+```
+
+And each review belongs to a user:
+
+```text
+User
+ ↓
+Review
+ ↓
+Product
+```
+
+So Review connects:
+
+```text
+User ↔ Review ↔ Product
+```
+
+---
+
+# 18. Vendor → Products
+
+```text
+Vendor
+ ├── Product
+ ├── Product
+ └── Product
+```
+
+Typically:
+
+```js
+vendorId: {
+  type: mongoose.Schema.Types.ObjectId,
+  ref: "Vendor"
+}
+```
+
+---
+
+# 19. Vendor → Warehouses
+
+```text
+Vendor
+ ├── Delhi Warehouse
+ ├── Mumbai Warehouse
+ └── Surat Warehouse
+```
+
+One vendor → many warehouses.
+
+---
+
+# 20. Warehouse → Inventory
+
+```text
+Warehouse
+ ├── Inventory SKU A
+ ├── Inventory SKU B
+ └── Inventory SKU C
+```
+
+But the important relationship is actually:
+
+```text
+SKU ↔ Warehouse
+```
+
+which can be treated as a many-to-many relationship through an **Inventory collection**.
+
+```text
+Inventory
+ ├── skuId
+ └── warehouseId
+```
+
+This is a very important real-world pattern.
+
+---
+
+# 21. Order → Payment
+
+```text
+Order
+ ↓
+Payment
+```
+
+Often one order can have multiple payment attempts:
+
+```text
+Order
+ ├── Payment Attempt 1 → failed
+ ├── Payment Attempt 2 → failed
+ └── Payment Attempt 3 → successful
+```
+
+So don't automatically assume Order → Payment is always one-to-one.
+
+---
+
+# 22. Order → Shipment
+
+```text
+Order
+ ↓
+Shipment
+```
+
+But an order can sometimes be split:
+
+```text
+Order
+ ├── Shipment A → Delhi warehouse
+ └── Shipment B → Mumbai warehouse
+```
+
+Therefore:
+
+```text
+Order → Many Shipments
+```
+
+---
+
+# 23. Shipment → Tracking events
+
+```text
+Shipment
+ ├── Picked up
+ ├── In transit
+ ├── Arrived at hub
+ ├── Out for delivery
+ └── Delivered
+```
+
+One shipment → many tracking events.
+
+---
+
+# 24. User → Sessions
+
+```text
+User
+ ├── Chrome session
+ ├── Mobile session
+ └── Tablet session
+```
+
+Usually:
+
+```text
+User → Many Sessions
+```
+
+This is why you shouldn't blindly put:
+
+```js
+unique: true
+```
+
+on `userId` in a session collection.
+
+---
+
+# 25. User → Addresses
+
+```text
+User
+ ├── Home
+ ├── Office
+ └── Other
+```
+
+One user → many addresses.
+
+---
+
+# 26. User → Notifications
+
+```text
+User
+ ├── Notification
+ ├── Notification
+ └── Notification
+```
+
+One user → many notifications.
+
+---
+
+# 27. User → Login attempts
+
+```text
+User
+ ├── Login attempt
+ ├── Login attempt
+ └── Login attempt
+```
+
+Useful for security/auditing.
+
+---
+
+# 28. Audit relationship
+
+Almost every important entity can have audit records:
+
+```text
+Vendor
+ ↓
+AuditLog
+```
+
+```text
+Product
+ ↓
+AuditLog
+```
+
+```text
+Order
+ ↓
+AuditLog
+```
+
+Example:
+
+```js
+{
+  entityId: ObjectId("..."),
+  entityType: "Order",
+  action: "STATUS_CHANGED",
+  changedBy: ObjectId("...")
+}
+```
+
+---
+
+# 29. Query relationship operations
+
+Once you understand relationships, learn these Mongoose query concepts:
+
+```text
+find()
+findOne()
+findById()
+findByIdAndUpdate()
+findOneAndUpdate()
+findByIdAndDelete()
+findOneAndDelete()
+```
+
+Then:
+
+```text
+populate()
+select()
+sort()
+limit()
+skip()
+lean()
+countDocuments()
+exists()
+distinct()
+```
+
+---
+
+# 30. Aggregation relationships
+
+For advanced MERN applications:
+
+```text
+$match
+$lookup
+$unwind
+$group
+$project
+$sort
+$limit
+$skip
+$facet
+$set
+$replaceRoot
+```
+
+The most important relationship operation is:
+
+```js
+$lookup
+```
+
+It is roughly comparable to a SQL **JOIN**.
+
+Example:
+
+```text
+Orders
+   ↓ $lookup
+Users
+```
+
+---
+
+# 31. Query patterns you should master
+
+### Find user's orders
+
+```js
+Order.find({ userId });
+```
+
+### Find vendor's products
+
+```js
+Product.find({ vendorId });
+```
+
+### Get order with user
+
+```js
+Order.findById(orderId)
+  .populate("userId");
+```
+
+### Get order with items
+
+```js
+Order.findById(orderId)
+  .populate("items.productId");
+```
+
+### Find products belonging to category
+
+```js
+Product.find({
+  categoryId
+});
+```
+
+### Find available inventory
+
+```js
+Inventory.find({
+  skuId,
+  available: { $gt: 0 }
+});
+```
+
+---
+
+# 🔥 Your relationship roadmap
+
+If you're learning MERN seriously, I'd learn in this order:
+
+```text
+LEVEL 1
+1. One-to-One
+2. One-to-Many
+3. Many-to-One
+4. Many-to-Many
+
+LEVEL 2
+5. Embedded documents
+6. Array of subdocuments
+7. Array of references
+8. Self-reference
+9. Hierarchical data
+10. Polymorphic relationships
+
+LEVEL 3
+11. populate()
+12. Nested populate
+13. $lookup
+14. Aggregation
+15. Transactions
+16. Atomic updates
+17. Concurrency
+18. Unique indexes
+19. Compound indexes
+20. Query optimization
+
+LEVEL 4 — E-COMMERCE
+21. User → Orders
+22. Vendor → Products
+23. Product → SKUs
+24. SKU → Warehouse
+25. SKU + Warehouse → Inventory
+26. Order → OrderItems
+27. Order → Payments
+28. Order → Shipments
+29. Shipment → Tracking events
+30. User → Cart → CartItems
+31. User → Wishlist
+32. Product → Reviews
+33. User → Addresses
+34. User → Sessions
+35. User → Notifications
+36. Audit logs
+
+LEVEL 5 — ADVANCED
+37. Inventory reservation
+38. Stock allocation
+39. Stock transfer
+40. Distributed transactions
+41. Idempotency
+42. Race-condition prevention
+43. Optimistic concurrency
+44. Atomic operations
+45. Database transactions
+46. Read/write patterns
+47. Denormalization
+48. Data consistency
+49. Index strategy
+50. Query performance
+```
+
+### The most important mental model
+
+Don't only memorize:
+
+> **1-to-1, 1-to-many, many-to-many.**
+
+Instead, ask **three questions** for every piece of data:
+
+```text
+1. Where should this data live?
+2. Should I embed it or reference it?
+3. How will I query/update it safely at scale?
+```
+
+That is the thinking that takes you from **basic Mongoose schema writing** to **production-level MongoDB/MERN architecture**.
