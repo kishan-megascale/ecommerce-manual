@@ -1,0 +1,417 @@
+Yes. These four concepts are connected, but different:
+
+# 1. Index
+
+An **index** is a special data structure MongoDB creates to find documents faster.
+
+Without an index:
+
+```text
+MongoDB
+↓
+Product 1
+Product 2
+Product 3
+...
+Product 1,000,000
+```
+
+It may need to examine many documents.
+
+With an index on `email`:
+
+```js
+email: {
+  type: String,
+  index: true
+}
+```
+
+MongoDB can use the index to find the matching document much faster.
+
+### Simple analogy
+
+Think of a book:
+
+```text
+Book without index:
+Read page 1 → page 2 → page 3 → ... → find topic
+
+Book with index:
+Index → Topic → Page 250
+```
+
+MongoDB index works similarly.
+
+---
+
+# 2. Compound Index
+
+**Compound index = one index containing multiple fields.**
+
+Example:
+
+```js
+productSchema.index({
+  vendorId: 1,
+  status: 1
+});
+```
+
+This creates **one compound index** using:
+
+```text
+vendorId + status
+```
+
+It's useful for queries like:
+
+```js
+Product.find({
+  vendorId: vendorId,
+  status: "published"
+});
+```
+
+### Single vs compound
+
+Single index:
+
+```js
+productSchema.index({
+  vendorId: 1
+});
+```
+
+```text
+vendorId
+```
+
+Compound:
+
+```js
+productSchema.index({
+  vendorId: 1,
+  status: 1
+});
+```
+
+```text
+vendorId + status
+```
+
+---
+
+# 3. Redundant Index
+
+A **redundant index** is an index that doesn't provide enough additional value because another index already covers the same common query pattern.
+
+Example:
+
+```js
+productSchema.index({ vendorId: 1 });
+
+productSchema.index({ vendorId: 1, status: 1 });
+```
+
+You now have:
+
+```text
+Index A → vendorId
+Index B → vendorId + status
+```
+
+The compound index starts with `vendorId`, so MongoDB can often use the compound index for queries that only filter by `vendorId`.
+
+Therefore, depending on your workload, this:
+
+```js
+{ vendorId: 1 }
+```
+
+may be unnecessary.
+
+### But don't automatically call it redundant
+
+Whether it should actually be removed depends on your queries, sort patterns, selectivity, and workload. Index design should be based on actual query patterns and `explain()` results.
+
+---
+
+# 4. What does `1` mean?
+
+When you write:
+
+```js
+{
+  vendorId: 1,
+  status: 1
+}
+```
+
+`1` means:
+
+> **Ascending order**
+
+And:
+
+```js
+{
+  vendorId: -1,
+  status: -1
+}
+```
+
+means:
+
+> **Descending order**
+
+So:
+
+```text
+1  = ascending
+-1 = descending
+```
+
+---
+
+# What is ascending?
+
+Suppose:
+
+```text
+price:
+100
+200
+300
+400
+500
+```
+
+Ascending means:
+
+```text
+100 → 200 → 300 → 400 → 500
+```
+
+Descending:
+
+```text
+500 → 400 → 300 → 200 → 100
+```
+
+For strings, ascending is roughly alphabetical:
+
+```text
+Apple
+Banana
+Mango
+Samsung
+```
+
+---
+
+# What if I don't specify ascending?
+
+This is important.
+
+For a normal MongoDB index, you generally **must specify the index direction**:
+
+```js
+{ vendorId: 1 }
+```
+
+or:
+
+```js
+{ vendorId: -1 }
+```
+
+You don't normally write:
+
+```js
+{ vendorId }
+```
+
+as an index definition.
+
+### Why?
+
+MongoDB needs to know the index's ordering direction.
+
+However, **for many equality queries, `1` vs `-1` makes little practical difference**.
+
+For example:
+
+```js
+Product.find({
+  vendorId: vendorAId
+});
+```
+
+Both:
+
+```js
+{ vendorId: 1 }
+```
+
+and:
+
+```js
+{ vendorId: -1 }
+```
+
+can support equality lookup.
+
+The direction becomes more important when **sorting**.
+
+---
+
+# Example with sorting
+
+Suppose you want:
+
+```js
+Product.find({
+  vendorId: vendorAId
+}).sort({
+  createdAt: -1
+});
+```
+
+You might create:
+
+```js
+productSchema.index({
+  vendorId: 1,
+  createdAt: -1
+});
+```
+
+Meaning:
+
+```text
+First organize by vendor
+        ↓
+Then newest → oldest
+```
+
+So the index can help with both filtering and sorting.
+
+---
+
+# One VERY important concept
+
+Compound indexes have a **field order**.
+
+Consider:
+
+```js
+{
+  vendorId: 1,
+  status: 1
+}
+```
+
+Think:
+
+```text
+FIRST:  vendorId
+SECOND: status
+```
+
+This is called the **prefix rule**.
+
+It is good for:
+
+```js
+{ vendorId: X }
+```
+
+and:
+
+```js
+{ vendorId: X, status: "published" }
+```
+
+But it is generally **not the ideal index for**:
+
+```js
+{ status: "published" }
+```
+
+because `status` is the second field.
+
+---
+
+# Your Product example
+
+You have:
+
+```js
+productSchema.index({
+  vendorId: 1,
+  status: 1,
+});
+
+productSchema.index({
+  categoryId: 1,
+  status: 1,
+});
+
+productSchema.index({
+  storeId: 1,
+  status: 1,
+});
+```
+
+Think of them as:
+
+```text
+INDEX 1
+vendorId
+   ↓
+status
+
+
+INDEX 2
+categoryId
+   ↓
+status
+
+
+INDEX 3
+storeId
+   ↓
+status
+```
+
+They support different query patterns:
+
+```text
+Vendor + Status
+Category + Status
+Store + Status
+```
+
+### Final mental model
+
+```text
+INDEX
+= speed up searching/sorting
+
+COMPOUND INDEX
+= index using 2+ fields
+
+REDUNDANT INDEX
+= an unnecessary/overlapping index that adds little value
+
+1
+= ascending
+
+-1
+= descending
+```
+
+And one key rule to remember:
+
+> **Create indexes based on how your application queries the database, not simply because a field exists.**

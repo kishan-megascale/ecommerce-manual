@@ -1,0 +1,120 @@
+Sure. Let's take **one T-shirt product** and see all 3 together.
+
+## Example: Nike T-Shirt
+
+### Product
+
+```text
+Nike Cotton T-Shirt
+```
+
+Now the product has these **attributes**:
+
+```text
+Attribute 1 → Color
+Attribute 2 → Size
+```
+
+Possible values:
+
+```text
+Color → Black, White
+Size  → M, L
+```
+
+---
+
+### Step 1 — Attribute
+
+**Attribute = property**
+
+```text
+Color
+Size
+```
+
+Their values:
+
+```text
+Color = Black
+Size  = L
+```
+
+---
+
+### Step 2 — Variant
+
+**Variant = one particular combination of attribute values**
+
+```text
+Black + M
+Black + L
+White + M
+White + L
+```
+
+For example:
+
+```text
+Variant = Black / L
+```
+
+---
+
+### Step 3 — SKU
+
+Give that exact variant a unique SKU:
+
+```text
+Variant: Black / L
+SKU: NIKE-TS-BLK-L
+```
+
+Another:
+
+```text
+Variant: White / M
+SKU: NIKE-TS-WHT-M
+```
+
+---
+
+## All 3 together
+
+```text
+PRODUCT
+Nike Cotton T-Shirt
+│
+├── ATTRIBUTES
+│   ├── Color
+│   └── Size
+│
+├── VARIANTS
+│   ├── Black / M
+│   │    └── SKU: NIKE-TS-BLK-M
+│   │
+│   ├── Black / L
+│   │    └── SKU: NIKE-TS-BLK-L
+│   │
+│   ├── White / M
+│   │    └── SKU: NIKE-TS-WHT-M
+│   │
+│   └── White / L
+│        └── SKU: NIKE-TS-WHT-L
+```
+
+### And inventory tracks the SKU
+
+```text
+SKU: NIKE-TS-BLK-L
+
+Delhi Warehouse    → 50
+Mumbai Warehouse   → 30
+```
+
+So remember:
+
+**Attribute** → `Color, Size`
+**Variant** → `Black / L`
+**SKU** → `NIKE-TS-BLK-L`
+**Inventory** → `50 Delhi + 30 Mumbai`
