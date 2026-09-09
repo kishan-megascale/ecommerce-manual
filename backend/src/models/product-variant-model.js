@@ -1,172 +1,204 @@
 import mongoose from "mongoose";
 
-const productVariantSchema = new mongoose.Schema(
-  {
-    // --------------------------------
-    // PRODUCT RELATIONSHIP
-    // --------------------------------
+const productVariantSchema = new mongoose.Schema({
 
-    productId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Product",
-      required: true,
-      index: true,
+    // productid
+    // sku
+    // options
+    // price,compareprice
+    // gtin, barcode
+    // images (url,altText,sortorder)
+    // status
+    // weight, value,unit
+    // deletedat
+
+    productId : {
+
+        type : mongoose.Schema.Types.ObjectId,
+        ref : "Product",
+        required : true,
+        index : true
+
     },
 
-    // --------------------------------
-    // SKU
-    // --------------------------------
+    // sku
 
-    sku: {
-      type: String,
-      required: true,
-      trim: true,
-      uppercase: true,
-      maxlength: 100,
+    sku : {
+
+        type : String,
+        trim : true,
+        required : true,
+        maxlength : 100,
+        uppercase : true
+
     },
 
-    // --------------------------------
-    // BARCODE / GTIN
-    // --------------------------------
+    // price
+    
+    price : {
 
-    barcode: {
-      type: String,
-      trim: true,
-      default: null,
+        type : Number,
+        min : 0,
+        required : 0
+
     },
 
-    gtin: {
-      type: String,
-      trim: true,
-      default: null,
+    compareAtPrice : {
+
+        type : Number,
+        min : 0,
+        default : 0
+
     },
 
-    // --------------------------------
-    // VARIANT OPTIONS
-    // --------------------------------
+    // gtin, 
 
-    options: {
-      type: Map,
-      of: String,
-      default: {},
+    gtin : {
+
+        type : String,
+        default : null,
+        trim : true
+
+    },
+    barcode : {
+
+        type : String,
+        default : null,
+        trim : true
+
     },
 
-    // --------------------------------
-    // PRICING
-    // --------------------------------
+    // options
 
-    price: {
-      type: Number,
-      required: true,
-      min: 0,
+    options : {
+
+        type : Map,
+        of : String,
+        default : {}
+
     },
 
-    compareAtPrice: {
-      type: Number,
-      default: null,
-      min: 0,
-    },
+    // weight
 
-    // --------------------------------
-    // PHYSICAL INFORMATION
-    // --------------------------------
+    weight : {
 
-    weight: {
-      value: {
-        type: Number,
-        default: null,
-        min: 0,
-      },
+        value : {
 
-      unit: {
-        type: String,
-        enum: ["g", "kg"],
-        default: "g",
-      },
-    },
+            type : String,
+            default : null,
+            min : 0
 
-    // --------------------------------
-    // VARIANT MEDIA
-    // --------------------------------
-
-    images: [
-      {
-        url: {
-          type: String,
-          required: true,
         },
 
-        altText: {
-          type: String,
-          trim: true,
-          maxlength: 300,
-          default: null,
-        },
+        unit : {
 
-        sortOrder: {
-          type: Number,
-          default: 0,
-        },
-      },
+            type : String,
+            enum : ["g","kg"],
+            default : "g",
+        
+        }
+
+    },
+
+    // images
+
+    images : [
+
+        {
+
+            url : {
+
+                type : String,
+                required : true
+
+            },
+
+            altText : {
+
+                type : String,
+                trim : true,
+                maxlength : 300,
+                default : null
+
+            },
+
+            sortOrder : {
+
+                type : Number,
+                default : 0
+
+            }
+
+        }
+
     ],
 
-    // --------------------------------
-    // STATUS
-    // --------------------------------
+    // status 
 
-    status: {
-      type: String,
-      enum: [
-        "draft",
-        "active",
-        "inactive",
-        "archived",
-        "deleted",
-      ],
-      default: "draft",
-      index: true,
+    status : {
+
+        type : String,
+        enum : [
+
+            "draft",
+            "archived",
+            "deleted",
+            "active",
+            "inactive"
+
+        ],
+        default : "draft",
+        index : true
+
     },
 
-    // --------------------------------
-    // SOFT DELETE
-    // --------------------------------
+    deletedAt : {
 
-    deletedAt: {
-      type: Date,
-      default: null,
-      index: true,
-    },
-  },
-  {
-    timestamps: true,
-  }
-);
+        type : Date,
+        default : null,
+        index : true
 
-// --------------------------------
-// SKU UNIQUENESS
-// --------------------------------
+    }
+
+
+
+},
+{
+
+
+    timestamps : true
+
+}
+
+)
 
 productVariantSchema.index(
-  {
-    sku: 1,
-  },
-  {
-    unique: true,
-  }
-);
 
-// --------------------------------
-// PRODUCT + STATUS
-// --------------------------------
+    {
 
-productVariantSchema.index({
-  productId: 1,
-  status: 1,
-});
+        sku : 1
 
-const ProductVariant = mongoose.model(
-  "ProductVariant",
-  productVariantSchema
-);
+    },
 
-export default ProductVariant;
+    {
+
+        unique : true
+
+    }
+
+)
+
+productVariantSchema.index(
+
+    {
+
+        productId : 1,
+        status : 1
+
+    }
+
+)
+
+
+export const ProductVariant = mongoose.model("ProductVariant",productVariantSchema)
+
